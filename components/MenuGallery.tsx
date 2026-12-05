@@ -20,7 +20,13 @@ export function MenuGallery({ locale }: { locale: Locale }) {
           stagger: row === 0 ? 0 : 0.53,
           items: photos.map((photo) => (
             <li className="food-photo photo-frame" key={photo.file}>
-              <Image src={`/images/${photo.file}`} alt={photo.alt[locale]} fill sizes="(max-width: 48rem) 60vw, 360px" draggable={false} />
+              <Image
+                src={`/images/menu/webp/${photo.file}`}
+                alt={photo.alt[locale]}
+                fill
+                sizes="(max-width: 57.3rem) 13.75rem, (min-width: 91.7rem) 22rem, 24vw"
+                draggable={false}
+              />
             </li>
           )),
         }))}

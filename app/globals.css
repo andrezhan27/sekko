@@ -391,21 +391,17 @@ a:focus-visible, button:focus-visible, [tabindex="0"]:focus-visible, iframe:focu
 
 .space-photo { aspect-ratio: 4 / 3; }
 
-.space-photo:first-child, .space-photo:last-child { grid-column: span 2; }
+.space-gallery-platters { margin-top: clamp(1.05rem, 2.4vw, 2rem); }
+.space-gallery-platters .space-photo { aspect-ratio: 1; }
+.space-gallery-platters img { object-position: center 72%; }
 
 @media (hover: hover) and (pointer: fine) {
-  .photo-frame:hover img { transform: scale(1.045); }
+  .space-photo:hover img { transform: scale(1.045); }
 }
 
 @container (width >= 48rem) {
-  .space-gallery {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-auto-rows: clamp(8.25rem, 14.15vw, 13.2rem);
-  }
-
-  .space-photo, .space-photo:last-child { grid-column: span 3; aspect-ratio: auto; }
-  .space-photo:first-child { grid-column: span 6; grid-row: span 2; }
-  .space-photo:nth-child(n + 6) { grid-column: span 4; }
+  .space-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .space-gallery-platters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .menu-section {
@@ -475,6 +471,8 @@ a:focus-visible, button:focus-visible, [tabindex="0"]:focus-visible, iframe:focu
   aspect-ratio: 1.54;
   background: #060505;
 }
+
+.food-photo img { object-position: center 70%; }
 
 .pricing-section {
   color-scheme: light;

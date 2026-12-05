@@ -6,10 +6,9 @@ import { useEffect, useRef } from "react";
 type LaneSettings = {
   speed: number;
   stagger: number;
-  continuous: boolean;
 };
 
-export function useCarouselLane({ speed, stagger, continuous }: LaneSettings) {
+export function useCarouselLane({ speed, stagger }: LaneSettings) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const sequenceRef = useRef<HTMLUListElement>(null);
@@ -87,7 +86,7 @@ export function useCarouselLane({ speed, stagger, continuous }: LaneSettings) {
     function startAutomaticMotion() {
       if (autoplay || frame || !canMove()) return;
 
-      if (continuous && Math.abs(releaseVelocity) < 1 && loopAvailable()) {
+      if (Math.abs(releaseVelocity) < 1 && loopAvailable()) {
         // A transform-only animation keeps autoplay off the main thread during page scrolling.
         const duration = width / speed * 1000;
         autoplay = track.animate([
@@ -138,19 +137,15 @@ export function useCarouselLane({ speed, stagger, continuous }: LaneSettings) {
     function settle() {
       settling = true;
       window.clearTimeout(timer);
-      timer = window.setTimeout(finishInput, continuous ? 120 : 750);
+      timer = window.setTimeout(finishInput, 120);
     }
 
     function finishManualMotion() {
-      if (continuous) {
-        window.clearTimeout(timer);
-        finishInput();
-      } else {
-        settle();
-      }
+      window.clearTimeout(timer);
+      finishInput();
     }
 
-    function moveTo(destination: number, inertia = false) {
+    function moveTo(destination: number) {
       const start = viewport.scrollLeft;
       const target = Math.min(Math.max(0, destination), maxScroll());
       if (reduced.matches || Math.abs(target - start) < 1) {
@@ -160,8 +155,8 @@ export function useCarouselLane({ speed, stagger, continuous }: LaneSettings) {
       }
 
       tween = animate(start, target, {
-        duration: inertia ? 0.65 : 0.38,
-        ease: inertia ? [0.12, 0.68, 0.32, 1] : "easeOut",
+        duration: 0.38,
+        ease: "easeOut",
         onUpdate: write,
         onComplete: () => {
           tween = undefined;
@@ -212,7 +207,7 @@ export function useCarouselLane({ speed, stagger, continuous }: LaneSettings) {
       frame = 0;
       previousTime = 0;
       releaseVelocity = 0;
-      if (continuous) stopTween();
+      stopTween();
       position = viewport.scrollLeft;
       expectedScroll = position;
       track.style.transform = "";
@@ -241,10 +236,7 @@ export function useCarouselLane({ speed, stagger, continuous }: LaneSettings) {
 
     function onWheel(event: WheelEvent) {
       if (event.ctrlKey || (!event.deltaX && !event.deltaY)) return;
-      const horizontal = continuous
-        ? isHorizontalWheelGesture(event)
-        : event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY);
-      if (!horizontal) {
+      if (!isHorizontalWheelGesture(event)) {
         lastVerticalWheel = event.timeStamp;
         return;
       }
@@ -282,14 +274,8 @@ export function useCarouselLane({ speed, stagger, continuous }: LaneSettings) {
       const releasedWhileMoving = event.type === "pointerup" && event.timeStamp - drag.time < 100 && Math.abs(distance) > 12;
       drag = undefined;
       delete viewport.dataset.dragging;
-      if (continuous) {
-        if (releasedWhileMoving && loopAvailable()) releaseVelocity = velocity * 1000 - speed;
-        finishManualMotion();
-      } else if (releasedWhileMoving && !reduced.matches) {
-        moveTo(viewport.scrollLeft + distance, true);
-      } else {
-        settle();
-      }
+      if (releasedWhileMoving && loopAvailable()) releaseVelocity = velocity * 1000 - speed;
+      finishManualMotion();
     }
 
     function onTouchStart(event: TouchEvent) {
@@ -297,7 +283,7 @@ export function useCarouselLane({ speed, stagger, continuous }: LaneSettings) {
       lastVerticalWheel = -Infinity;
       verticalTouch = false;
       const touch = event.touches[0];
-      touchOrigin = continuous && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : undefined;
+      touchOrigin = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : undefined;
     }
 
     function onTouchMove(event: TouchEvent) {
@@ -356,7 +342,7 @@ export function useCarouselLane({ speed, stagger, continuous }: LaneSettings) {
       visible = entry.isIntersecting;
       if (visible) startAutomaticMotion();
       else stopAutomaticMotion();
-    }, { rootMargin: continuous ? "120px 0px" : "0px" });
+    }, { rootMargin: "120px 0px" });
     intersection.observe(viewport);
 
     const listeners = new AbortController();
@@ -370,7 +356,7 @@ export function useCarouselLane({ speed, stagger, continuous }: LaneSettings) {
     viewport.addEventListener("pointercancel", onPointerEnd, listenerOptions);
     viewport.addEventListener("lostpointercapture", onPointerEnd, listenerOptions);
     viewport.addEventListener("touchstart", onTouchStart, passive);
-    if (continuous) viewport.addEventListener("touchmove", onTouchMove, passive);
+    viewport.addEventListener("touchmove", onTouchMove, passive);
     viewport.addEventListener("touchend", onTouchEnd, passive);
     viewport.addEventListener("touchcancel", onTouchEnd, passive);
     viewport.addEventListener("focus", onFocus, listenerOptions);
@@ -388,7 +374,7 @@ export function useCarouselLane({ speed, stagger, continuous }: LaneSettings) {
       window.clearTimeout(timer);
       controls.current = null;
     };
-  }, [speed, stagger, continuous]);
+  }, [speed, stagger]);
 
   return { viewportRef, trackRef, sequenceRef, controls };
 }

@@ -12,15 +12,13 @@ function CarouselLane({
   id,
   lane,
   ref,
-  continuous,
 }: {
   id: string;
   lane: Lane;
   ref: Ref<LaneHandle>;
-  continuous: boolean;
 }) {
   const { viewportRef, trackRef, sequenceRef, controls } = useCarouselLane({
-    speed: lane.speed, stagger: lane.stagger ?? 0, continuous,
+    speed: lane.speed, stagger: lane.stagger ?? 0,
   });
 
   useImperativeHandle(ref, () => ({ step: (direction) => controls.current?.step(direction) }), [controls]);
@@ -35,7 +33,7 @@ function CarouselLane({
       tabIndex={0}
     >
       <div className="carousel-track" ref={trackRef}>
-        {Array.from({ length: continuous ? 3 : 4 }, (_, group) => (
+        {Array.from({ length: 3 }, (_, group) => (
           <ul
             key={group}
             className={group ? "carousel-duplicate" : undefined}
@@ -93,7 +91,6 @@ export function Carousel({
               key={ids[index]}
               id={ids[index]}
               lane={lane}
-              continuous={kind === "reviews"}
               ref={(handle) => {
                 if (handle) handles.current.set(index, handle);
                 else handles.current.delete(index);

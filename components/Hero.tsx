@@ -6,18 +6,20 @@ import { Reservation } from "./Reservation";
 
 export function Hero({ locale }: { locale: Locale }) {
   const { hero: t, meta } = dictionary[locale];
-  const common = { alt: meta.image, sizes: "100vw", quality: 85 };
+  const common = { alt: meta.image, sizes: "100vw" };
   const { props: { srcSet: desktop } } = getImageProps({
     ...common,
     src: "/images/hero-desktop.png",
     width: 1672,
     height: 941,
+    quality: 85,
   });
   const { props: mobile } = getImageProps({
     ...common,
     src: "/images/hero-mobile.png",
     width: 941,
     height: 1672,
+    quality: 75,
     fetchPriority: "high",
   });
 
